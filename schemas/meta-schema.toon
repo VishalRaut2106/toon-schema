@@ -1,0 +1,116 @@
+$schema: https://toon-schema.org/draft/2020-12/schema
+$id: https://toon-schema.org/draft/2020-12/schema
+$vocabulary:
+  https://json-schema.org/draft/2020-12/vocab/core: true
+  https://json-schema.org/draft/2020-12/vocab/applicator: true
+  https://json-schema.org/draft/2020-12/vocab/unevaluated: true
+  https://json-schema.org/draft/2020-12/vocab/validation: true
+  https://json-schema.org/draft/2020-12/vocab/meta-data: true
+  https://json-schema.org/draft/2020-12/vocab/format-annotation: true
+  https://json-schema.org/draft/2020-12/vocab/content: true
+$dynamicAnchor: meta
+title: TOON Schema Meta-Schema
+description: Meta-schema for TOON Schema - JSON Schema rewritten in TOON format
+
+core-vocabulary:
+  description: Core vocabulary keywords that are required for all JSON Schema implementations
+  keywords[9]{keyword,type,description,applicability}:
+    $schema,string,Declares the dialect of the schema,Root schema only
+    $vocabulary,object,Declares vocabularies used by the meta-schema,Meta-schemas only
+    $id,string,Identifies the schema resource with a canonical URI,Any schema
+    $anchor,string,Creates a plain name fragment identifier,Any schema
+    $dynamicAnchor,string,Creates a dynamic plain name fragment identifier,Any schema
+    $ref,string,References another schema by URI,Any schema
+    $dynamicRef,string,Dynamic reference to another schema,Any schema
+    $defs,object,Container for reusable schema definitions,Any schema
+    $comment,string,Developer comments (not used for validation),Any schema
+
+applicator-vocabulary:
+  description: Keywords for applying subschemas to instances
+  logical-applicators[4]{keyword,type,behavior,example}:
+    allOf,array,Instance validates against all subschemas,"allOf[2]: {...}, {...}"
+    anyOf,array,Instance validates against at least one subschema,"anyOf[2]: {...}, {...}"
+    oneOf,array,Instance validates against exactly one subschema,"oneOf[2]: {...}, {...}"
+    not,object/boolean,Instance must NOT validate against the schema,not: {...}
+  conditional-applicators[4]{keyword,type,behavior}:
+    if,object/boolean,Condition schema for then/else branches
+    then,object/boolean,Applied when if validates successfully
+    else,object/boolean,Applied when if fails validation
+    dependentSchemas,object,Schemas applied based on property presence
+  array-applicators[3]{keyword,type,description}:
+    prefixItems,array,Schemas for array prefix items by position
+    items,object/boolean,Schema for remaining array items
+    contains,object/boolean,At least one array item must validate
+  object-applicators[4]{keyword,type,description}:
+    properties,object,Schemas for known property names
+    patternProperties,object,Schemas for properties matching regex patterns
+    additionalProperties,object/boolean,Schema for properties not in properties/patternProperties
+    propertyNames,object/boolean,Schema that property names must validate against
+
+validation-vocabulary:
+  description: Keywords for validation constraints
+  type-validation[1]{keyword,type,values,description}:
+    type,string/array,"null,boolean,object,array,number,string,integer",Validates instance type
+  enum-validation[2]{keyword,type,description}:
+    enum,array,Instance must equal one of the array values
+    const,any,Instance must equal this exact value
+  numeric-validation[5]{keyword,type,applies-to,description}:
+    multipleOf,number,"number,integer",Value must be multiple of this number
+    maximum,number,"number,integer",Value must be ≤ this number
+    exclusiveMaximum,number,"number,integer",Value must be < this number
+    minimum,number,"number,integer",Value must be ≥ this number
+    exclusiveMinimum,number,"number,integer",Value must be > this number
+  string-validation[3]{keyword,type,description}:
+    maxLength,integer,Maximum string length (in characters)
+    minLength,integer,Minimum string length (in characters)
+    pattern,string,String must match this regex pattern
+  array-validation[5]{keyword,type,description}:
+    maxItems,integer,Maximum array length
+    minItems,integer,Minimum array length
+    uniqueItems,boolean,Array items must be unique if true
+    maxContains,integer,Maximum items matching contains schema
+    minContains,integer,Minimum items matching contains schema (default 1)
+  object-validation[3]{keyword,type,description}:
+    maxProperties,integer,Maximum number of object properties
+    minProperties,integer,Minimum number of object properties
+    required,array,Array of required property names
+  dependent-validation[1]{keyword,type,description}:
+    dependentRequired,object,Required properties based on other property presence
+
+format-vocabulary:
+  description: Semantic validation through format attributes
+  date-time-formats[4]{format,description,example}:
+    date-time,RFC 3339 date-time,2023-01-15T10:30:00Z
+    date,RFC 3339 full-date,2023-01-15
+    time,RFC 3339 full-time,10:30:00Z
+    duration,ISO 8601 duration,P3Y6M4DT12H30M5S
+  email-formats[2]{format,description,validation}:
+    email,RFC 5321 email address,Mailbox format per RFC 5321
+    idn-email,Internationalized email,Extended Mailbox per RFC 6531
+  hostname-formats[2]{format,description}:
+    hostname,RFC 1123 hostname,Including Punycode
+    idn-hostname,Internationalized hostname,RFC 5890 format
+  ip-formats[2]{format,description,example}:
+    ipv4,IPv4 dotted-quad,192.168.1.1
+    ipv6,IPv6 address,2001:0db8:85a3::8a2e:0370:7334
+  uri-formats[5]{format,description,includes-fragments}:
+    uri,RFC 3986 URI,no
+    uri-reference,URI or relative-reference,no
+    iri,RFC 3987 IRI,no
+    iri-reference,IRI or relative-reference,no
+    uuid,RFC 4122 UUID,no
+
+metadata-vocabulary:
+  description: Annotation keywords for documentation and UI
+  keywords[7]{keyword,type,purpose,collectable}:
+    title,string,Short title for schema,yes
+    description,string,Explanation of schema purpose,yes
+    default,any,Default value hint,yes
+    deprecated,boolean,Marks property as deprecated,yes
+    readOnly,boolean,Value managed by authority only,yes
+    writeOnly,boolean,Value never returned on retrieval,yes
+    examples,array,Sample valid values,yes
+
+version: 2020-12
+specification-url: https://json-schema.org/draft/2020-12/json-schema-core
+last-updated: 2025-11-15

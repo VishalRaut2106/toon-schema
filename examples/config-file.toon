@@ -1,0 +1,171 @@
+$schema: https://toon-schema.org/draft/2020-12/schema
+$id: https://example.com/schemas/app-config
+title: Application Configuration Schema
+description: Configuration file schema for application settings
+
+type: object
+required[3]: app,database,server
+
+properties:
+  app:
+    type: object
+    description: Application settings
+    properties:
+      name:
+        type: string
+        minLength: 1
+        description: Application name
+      version:
+        type: string
+        pattern: "^\\d+\\.\\d+\\.\\d+$"
+        description: Semantic version
+      environment:
+        type: string
+        enum[4]: development,staging,production,test
+        description: Deployment environment
+      debug:
+        type: boolean
+        default: false
+        description: Enable debug mode
+    required[3]: name,version,environment
+  
+  database:
+    type: object
+    description: Database configuration
+    properties:
+      type:
+        type: string
+        enum[4]: postgresql,mysql,mongodb,sqlite
+        description: Database type
+      host:
+        type: string
+        format: hostname
+        description: Database host
+      port:
+        type: integer
+        minimum: 1
+        maximum: 65535
+        description: Database port
+      name:
+        type: string
+        minLength: 1
+        description: Database name
+      username:
+        type: string
+        description: Database username
+      password:
+        type: string
+        writeOnly: true
+        description: Database password
+      ssl:
+        type: boolean
+        default: false
+        description: Use SSL connection
+      pool:
+        type: object
+        description: Connection pool settings
+        properties:
+          min:
+            type: integer
+            minimum: 0
+            default: 2
+          max:
+            type: integer
+            minimum: 1
+            default: 10
+        required[2]: min,max
+    required[5]: type,host,port,name,username
+  
+  server:
+    type: object
+    description: Server configuration
+    properties:
+      host:
+        type: string
+        default: localhost
+        description: Server host
+      port:
+        type: integer
+        minimum: 1
+        maximum: 65535
+        default: 3000
+        description: Server port
+      cors:
+        type: object
+        description: CORS settings
+        properties:
+          enabled:
+            type: boolean
+            default: true
+          origins:
+            type: array
+            items:
+              type: string
+              format: uri
+            description: Allowed origins
+          methods:
+            type: array
+            items:
+              type: string
+              enum[7]: GET,POST,PUT,PATCH,DELETE,OPTIONS,HEAD
+            description: Allowed HTTP methods
+        required[1]: enabled
+      rateLimit:
+        type: object
+        description: Rate limiting configuration
+        properties:
+          enabled:
+            type: boolean
+            default: true
+          windowMs:
+            type: integer
+            minimum: 1000
+            description: Time window in milliseconds
+          maxRequests:
+            type: integer
+            minimum: 1
+            description: Maximum requests per window
+        required[3]: enabled,windowMs,maxRequests
+    required[2]: host,port
+  
+  logging:
+    type: object
+    description: Logging configuration
+    properties:
+      level:
+        type: string
+        enum[6]: error,warn,info,http,verbose,debug
+        default: info
+        description: Log level
+      format:
+        type: string
+        enum[2]: json,text
+        default: json
+        description: Log format
+      file:
+        type: object
+        description: File logging settings
+        properties:
+          enabled:
+            type: boolean
+            default: false
+          path:
+            type: string
+            description: Log file path
+          maxSize:
+            type: string
+            pattern: "^\\d+[KMG]B$"
+            description: Maximum file size
+            examples[1]: 10MB
+        required[1]: enabled
+  
+  features:
+    type: object
+    description: Feature flags
+    patternProperties:
+      "^[a-zA-Z][a-zA-Z0-9_]*$":
+        type: boolean
+    additionalProperties: false
+    description: Dynamic feature flags
+
+additionalProperties: false

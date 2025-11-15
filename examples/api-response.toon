@@ -1,0 +1,92 @@
+$schema: https://toon-schema.org/draft/2020-12/schema
+$id: https://example.com/schemas/api-response
+title: API Response Schema
+description: Standard API response format with data, pagination, and error handling
+
+type: object
+required[2]: success,data
+
+properties:
+  success:
+    type: boolean
+    description: Indicates if the request was successful
+  
+  data:
+    description: Response payload (varies by endpoint)
+  
+  pagination:
+    type: object
+    description: Pagination information for list endpoints
+    properties:
+      page:
+        type: integer
+        minimum: 1
+        description: Current page number
+      pageSize:
+        type: integer
+        minimum: 1
+        maximum: 100
+        description: Number of items per page
+      totalPages:
+        type: integer
+        minimum: 0
+        description: Total number of pages
+      totalItems:
+        type: integer
+        minimum: 0
+        description: Total number of items
+    required[4]: page,pageSize,totalPages,totalItems
+  
+  error:
+    type: object
+    description: Error details (only present when success is false)
+    properties:
+      code:
+        type: string
+        description: Error code
+        examples[4]: VALIDATION_ERROR,NOT_FOUND,UNAUTHORIZED,SERVER_ERROR
+      message:
+        type: string
+        description: Human-readable error message
+      details:
+        type: array
+        items:
+          type: object
+          properties:
+            field:
+              type: string
+              description: Field that caused the error
+            message:
+              type: string
+              description: Specific error message
+          required[2]: field,message
+        description: Detailed validation errors
+    required[2]: code,message
+  
+  meta:
+    type: object
+    description: Additional metadata
+    properties:
+      timestamp:
+        type: string
+        format: date-time
+        description: Response timestamp
+      requestId:
+        type: string
+        format: uuid
+        description: Unique request identifier
+      version:
+        type: string
+        pattern: "^\\d+\\.\\d+\\.\\d+$"
+        description: API version
+        examples[1]: 1.0.0
+
+# Conditional validation: if success is false, error must be present
+if:
+  properties:
+    success:
+      const: false
+then:
+  required[1]: error
+
+additionalProperties: false
